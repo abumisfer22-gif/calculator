@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحاسبة</title>
+<meta name="claude:search" content="آلة حاسبة للجمع والطرح والضرب والقسمة والنسبة المئوية تتعامل مع أرقام كبيرة جداً بدقة كاملة دون تقريب. شاشة نتيجة كبيرة ولوحة أزرار وأزرار أرقام مميزة تومض عند النقر، مع دعم لوحة المفاتيح. A big-number calculator with exact arbitrary-precision arithmetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, calm, a tool that opens ready to use
+   IDEA: a control-room readout panel — one dominant number, strips beside it
+   PICTURE: the live result, huge, on a black screen set into a steel panel
+   COLOUR and TYPE: steel #d5dbe0, black, white, alarm red #e8251a; Inter Tight digits, Plex Sans Arabic labels
+   LAYOUT: screen + keypad as one centred unit; digit keys stand out and flash on press */
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#e9edf0,#202429);--ink:light-dark(#0d0f11,#eef1f3);
+--mute:light-dark(#5a636b,#8d969e);--key:light-dark(#fff,#2b3036);--keyh:light-dark(#f2f4f6,#353b42);
+--op:light-dark(#0d0f11,#eef1f3);--opink:light-dark(#fff,#0d0f11);--red:#e8251a;--line:light-dark(#bcc4cb,#33393f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:clamp(20px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(26px,4vw,36px)/1.1 "IBM Plex Sans Arabic",sans-serif;margin:0 0 18px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px;font-size:15px}
+.wrap{max-width:560px}
+.calc{background:var(--panel);border-radius:18px;padding:14px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -24px rgba(0,0,0,.45)}
+.screen{background:#0b0c0d;color:#fff;border-radius:12px;padding:18px 20px 16px;direction:ltr;text-align:right;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.expr{font:500 17px/1.4 "Inter Tight",sans-serif;color:#9aa3ab;word-break:break-all;min-height:24px}
+.out{font:600 52px/1.08 "Inter Tight",sans-serif;word-break:break-all;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.out.err{color:var(--red);font-size:28px}
+.meta{display:flex;justify-content:space-between;gap:10px;font:500 13px "Inter Tight",sans-serif;color:#6f7880;direction:rtl;margin-top:6px}
+.meta button{background:none;border:1px solid #33393f;color:#c9d0d6;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer;min-height:32px}
+.meta button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;direction:ltr}
+.keys button{min-height:64px;border:0;border-radius:12px;background:var(--key);color:var(--ink);font:600 24px "Inter Tight","IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:0 1px 0 var(--line);transition:transform .06s}
+.keys button:hover{background:var(--keyh)}
+.keys button:active{transform:translateY(1px)}
+.keys button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.keys .num{background:linear-gradient(#fff,#eef1f4);color:#0d0f11;font-size:28px;font-weight:700;box-shadow:inset 0 -4px 0 var(--red),0 2px 6px -2px rgba(0,0,0,.35)}
+:root[data-theme=dark] .keys .num{background:linear-gradient(#3a4149,#2b3036);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .keys .num{background:linear-gradient(#3a4149,#2b3036);color:#fff}}
+.keys .num:hover{filter:brightness(1.04)}
+.keys button.flash{animation:flash .32s ease-out}
+.keys .num.flash{animation:flashNum .32s ease-out}
+@keyframes flash{0%{filter:brightness(1.6);transform:scale(.94)}100%{filter:none;transform:none}}
+@keyframes flashNum{0%{background:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(232,37,26,.35),0 0 22px 4px rgba(232,37,26,.55);transform:scale(.94)}100%{}}
+.keys .op{background:var(--op);color:var(--opink)}
+.keys .op.on{outline:3px solid var(--red);outline-offset:-3px}
+.keys .fn{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font-size:20px}
+.keys .eq{background:var(--red);color:#fff}
+.keys .wide{grid-column:span 2}
+.tip{color:var(--mute);font-size:13px;margin-top:14px}
+@media(max-width:600px){.keys button{min-height:58px;font-size:22px}.keys{gap:8px}.screen{min-height:170px}}
+@media(prefers-reduced-motion:reduce){.keys button{transition:none}.keys button.flash,.keys .num.flash{animation-duration:.2s}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>الحاسبة</h1>
+  <div class="wrap">
+    <section class="calc" aria-label="الحاسبة">
+      <div class="screen">
+        <div class="expr" id="expr"></div>
+        <div class="out" id="out" aria-live="polite">0</div>
+        <div class="meta"><span id="digits">1 رقم</span><button id="copy" type="button">نسخ</button></div>
+      </div>
+      <div class="keys" id="keys">
+        <button class="fn" data-k="C" aria-label="مسح الكل">C</button>
+        <button class="fn" data-k="B" aria-label="حذف آخر رقم">⌫</button>
+        <button class="fn" data-k="%" aria-label="نسبة مئوية">%</button>
+        <button class="op" data-k="/" aria-label="قسمة">÷</button>
+        <button class="num" data-k="7">7</button><button class="num" data-k="8">8</button><button class="num" data-k="9">9</button>
+        <button class="op" data-k="*" aria-label="ضرب">×</button>
+        <button class="num" data-k="4">4</button><button class="num" data-k="5">5</button><button class="num" data-k="6">6</button>
+        <button class="op" data-k="-" aria-label="طرح">−</button>
+        <button class="num" data-k="1">1</button><button class="num" data-k="2">2</button><button class="num" data-k="3">3</button>
+        <button class="op" data-k="+" aria-label="جمع">+</button>
+        <button class="fn" data-k="N" aria-label="تغيير الإشارة">±</button>
+        <button class="num" data-k="0">0</button>
+        <button class="num" data-k="." aria-label="فاصلة عشرية">.</button>
+        <button class="eq" data-k="=" aria-label="يساوي">=</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+{
+const P = 50n; // decimal places for division
+const T = 10n;
+const pow = n => T ** BigInt(n);
+const norm = d => { let {m, s} = d; while (s > 0 && m % T === 0n) { m /= T; s--; } return {m, s}; };
+const parse = str => { let neg = str.startsWith('-'); if (neg) str = str.slice(1); let [i, f = ''] = str.split('.'); let m = BigInt((i || '0') + f); return norm({m: neg ? -m : m, s: f.length}); };
+const align = (a, b) => { const s = Math.max(a.s, b.s); return [a.m * pow(s - a.s), b.m * pow(s - b.s), s]; };
+const add = (a, b) => { const [x, y, s] = align(a, b); return norm({m: x + y, s}); };
+const sub = (a, b) => add(a, {m: -b.m, s: b.s});
+const mul = (a, b) => norm({m: a.m * b.m, s: a.s + b.s});
+const div = (a, b) => {
+  if (b.m === 0n) throw new Error('لا يمكن القسمة على صفر');
+  const num = a.m * pow(b.s) * T ** (P + 1n), den = b.m * pow(a.s);
+  let q = num / den; // one extra digit for rounding
+  const r = q % T; q /= T;
+  if (r >= 5n) q += 1n; else if (r <= -5n) q -= 1n;
+  return norm({m: q, s: Number(P)});
+};
+const hundred = {m: 100n, s: 0};
+const raw = d => { let neg = d.m < 0n, t = (neg ? -d.m : d.m).toString(); if (d.s > 0) { t = t.padStart(d.s + 1, '0'); t = t.slice(0, -d.s) + '.' + t.slice(-d.s); } return (neg ? '-' : '') + t; };
+const fmt = str => { let neg = str.startsWith('-'); if (neg) str = str.slice(1); let [i, f] = str.split('.'); i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (neg ? '-' : '') + i + (f !== undefined ? '.' + f : ''); };
+const sym = {'+': '+', '-': '−', '*': '×', '/': '÷'};
+const run = (a, op, b) => op === '+' ? add(a, b) : op === '-' ? sub(a, b) : op === '*' ? mul(a, b) : div(a, b);
+
+let cur = '0', acc = null, op = null, fresh = false, lastExpr = '', error = '';
+
+const $ = id => document.getElementById(id);
+const out = $('out'), expr = $('expr');
+
+function render() {
+  if (error) { out.textContent = error; out.classList.add('err'); out.style.fontSize = ''; }
+  else {
+    out.classList.remove('err');
+    const t = fmt(cur); out.textContent = t;
+    const n = t.length;
+    out.style.fontSize = n <= 12 ? '' : n <= 18 ? '40px' : n <= 30 ? '30px' : n <= 60 ? '24px' : '19px';
+  }
+  expr.textContent = acc && op ? fmt(raw(acc)) + ' ' + sym[op] + (fresh ? '' : '') : lastExpr;
+  const dg = cur.replace(/[^0-9]/g, '').length;
+  $('digits').textContent = error ? '' : dg + (dg === 1 ? ' رقم' : dg <= 10 ? ' أرقام' : ' رقماً');
+  document.querySelectorAll('.keys .op').forEach(b => b.classList.toggle('on', !!op && fresh && b.dataset.k === op));
+}
+function digit(d) {
+  if (error) clear();
+  if (fresh) { cur = '0'; fresh = false; if (!op) lastExpr = ''; }
+  if (d === '.') { if (!cur.includes('.')) cur += '.'; return; }
+  if (cur.replace(/[^0-9]/g, '').length >= 2000) return;
+  cur = cur === '0' ? d : cur === '-0' ? '-' + d : cur + d;
+}
+function setOp(o) {
+  if (error) return;
+  if (op && !fresh) { if (!compute(false)) return; }
+  else if (!op) acc = parse(cur);
+  op = o; fresh = true; lastExpr = '';
+}
+function compute(final) {
+  try {
+    const b = parse(cur), e = fmt(raw(acc)) + ' ' + sym[op] + ' ' + fmt(raw(b));
+    const r = run(acc, op, b), rs = raw(r);
+    cur = rs; acc = r;
+    if (final) { lastExpr = e + ' ='; op = null; acc = null; }
+    fresh = true; return true;
+  } catch (err) { error = err.message; op = null; acc = null; fresh = true; return false; }
+}
+function percent() {
+  if (error) return;
+  const b = parse(cur);
+  // a + b% → b% of a ; a × b% → b/100 ; alone → b/100
+  const r = acc && (op === '+' || op === '-') ? div(mul(acc, b), hundred) : div(b, hundred);
+  cur = raw(r); fresh = false;
+}
+function clear() { cur = '0'; acc = null; op = null; fresh = false; lastExpr = ''; error = ''; }
+function flash(k) {
+  const b = document.querySelector('.keys button[data-k="' + k + '"]'); if (!b) return;
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+}
+function press(k) {
+  flash(k);
+  if (/^[0-9.]$/.test(k)) digit(k);
+  else if (k in sym) setOp(k);
+  else if (k === '=') { if (op && !error) compute(true); }
+  else if (k === '%') percent();
+  else if (k === 'C') clear();
+  else if (k === 'B') { if (error || fresh) { if (error) clear(); return render(); } cur = cur.slice(0, -1); if (cur === '' || cur === '-') cur = '0'; }
+  else if (k === 'N') { if (error) return; cur = cur.startsWith('-') ? cur.slice(1) : cur === '0' ? '0' : '-' + cur; if (fresh && !op) fresh = false; }
+  render();
+}
+$('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const map = {Enter: '=', '=': '=', Backspace: 'B', Escape: 'C', Delete: 'C', ',': '.', 'x': '*', 'X': '*'};
+  const k = map[e.key] || e.key;
+  if (/^[0-9.%=]$/.test(k) || k in sym || k === 'B' || k === 'C') { e.preventDefault(); press(k); }
+});
+document.addEventListener('paste', e => {
+  const t = (e.clipboardData.getData('text') || '').replace(/[,\s]/g, '');
+  if (/^-?\d+(\.\d+)?$/.test(t)) { e.preventDefault(); if (error) clear(); cur = t; fresh = false; render(); }
+});
+$('copy').addEventListener('click', async () => { const b = $('copy'); try { await navigator.clipboard.writeText(cur); b.textContent = 'تم النسخ'; } catch (e) { b.textContent = 'تعذّر النسخ'; } setTimeout(() => b.textContent = 'نسخ', 1400); });
+render();
+}
+</script>
+</body>
+</html>

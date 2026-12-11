@@ -1,0 +1,8 @@
+<resources>
+  <style name="T" parent="android:Theme.Material.NoActionBar">
+    <item name="android:statusBarColor">#16191c</item>
+    <item name="android:navigationBarColor">#16191c</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:colorBackground">#16191c</item>
+  </style>
+</resources>
