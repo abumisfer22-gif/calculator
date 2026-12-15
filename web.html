@@ -4,86 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الحاسبة</title>
-<meta name="claude:search" content="آلة حاسبة للجمع والطرح والضرب والقسمة والنسبة المئوية تتعامل مع أرقام كبيرة جداً بدقة كاملة دون تقريب. شاشة نتيجة كبيرة ولوحة أزرار وأزرار أرقام مميزة تومض عند النقر، مع دعم لوحة المفاتيح. A big-number calculator with exact arbitrary-precision arithmetic.">
+<meta name="claude:search" content="آلة حاسبة بشكل حاسبة جيب حقيقية: هيكل بلاستيكي داكن، خلية شمسية، شاشة LCD خضراء بأرقام سباعية المقاطع، وأزرار بارزة تنضغط وتومض عند النقر. تجمع وتطرح وتضرب وتقسم وتحسب النسبة المئوية لأرقام كبيرة جداً بدقة كاملة. A realistic pocket calculator with exact big-number arithmetic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: precise, calm, a tool that opens ready to use
-   IDEA: a control-room readout panel — one dominant number, strips beside it
-   PICTURE: the live result, huge, on a black screen set into a steel panel
-   COLOUR and TYPE: steel #d5dbe0, black, white, alarm red #e8251a; Inter Tight digits, Plex Sans Arabic labels
-   LAYOUT: screen + keypad as one centred unit; digit keys stand out and flash on press */
-:root{color-scheme:light dark;
---bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#e9edf0,#202429);--ink:light-dark(#0d0f11,#eef1f3);
---mute:light-dark(#5a636b,#8d969e);--key:light-dark(#fff,#2b3036);--keyh:light-dark(#f2f4f6,#353b42);
---op:light-dark(#0d0f11,#eef1f3);--opink:light-dark(#fff,#0d0f11);--red:#e8251a;--line:light-dark(#bcc4cb,#33393f)}
+/* VOICE: a familiar object in the hand — solid, tactile, nothing extra
+   IDEA: a real pocket calculator: plastic case, solar cell, green LCD, raised keys
+   PICTURE: the calculator itself fills the screen; the LCD reads in seven-segment digits
+   COLOUR and TYPE: charcoal case, pale-green LCD, ivory digit keys, grey operators, orange C and =; DSEG7 for the LCD, Inter Tight on keys
+   LAYOUT: one centred device, max 420px wide, full height on phones */
+@font-face{font-family:"Seg";font-weight:700;font-style:italic;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#c9cdd2,#0f1012);--org:#f06a1d;--orgd:#b7480c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.band{padding:clamp(20px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
-h1{font:600 clamp(26px,4vw,36px)/1.1 "IBM Plex Sans Arabic",sans-serif;margin:0 0 18px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 22px;font-size:15px}
-.wrap{max-width:560px}
-.calc{background:var(--panel);border-radius:18px;padding:14px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -24px rgba(0,0,0,.45)}
-.screen{background:#0b0c0d;color:#fff;border-radius:12px;padding:18px 20px 16px;direction:ltr;text-align:right;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
-.expr{font:500 17px/1.4 "Inter Tight",sans-serif;color:#9aa3ab;word-break:break-all;min-height:24px}
-.out{font:600 52px/1.08 "Inter Tight",sans-serif;word-break:break-all;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.out.err{color:var(--red);font-size:28px}
-.meta{display:flex;justify-content:space-between;gap:10px;font:500 13px "Inter Tight",sans-serif;color:#6f7880;direction:rtl;margin-top:6px}
-.meta button{background:none;border:1px solid #33393f;color:#c9d0d6;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer;min-height:32px}
-.meta button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;direction:ltr}
-.keys button{min-height:64px;border:0;border-radius:12px;background:var(--key);color:var(--ink);font:600 24px "Inter Tight","IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:0 1px 0 var(--line);transition:transform .06s}
-.keys button:hover{background:var(--keyh)}
-.keys button:active{transform:translateY(1px)}
-.keys button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.keys .num{background:linear-gradient(#fff,#eef1f4);color:#0d0f11;font-size:28px;font-weight:700;box-shadow:inset 0 -4px 0 var(--red),0 2px 6px -2px rgba(0,0,0,.35)}
-:root[data-theme=dark] .keys .num{background:linear-gradient(#3a4149,#2b3036);color:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .keys .num{background:linear-gradient(#3a4149,#2b3036);color:#fff}}
-.keys .num:hover{filter:brightness(1.04)}
-.keys button.flash{animation:flash .32s ease-out}
-.keys .num.flash{animation:flashNum .32s ease-out}
-@keyframes flash{0%{filter:brightness(1.6);transform:scale(.94)}100%{filter:none;transform:none}}
-@keyframes flashNum{0%{background:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(232,37,26,.35),0 0 22px 4px rgba(232,37,26,.55);transform:scale(.94)}100%{}}
-.keys .op{background:var(--op);color:var(--opink)}
-.keys .op.on{outline:3px solid var(--red);outline-offset:-3px}
-.keys .fn{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font-size:20px}
-.keys .eq{background:var(--red);color:#fff}
-.keys .wide{grid-column:span 2}
-.tip{color:var(--mute);font-size:13px;margin-top:14px}
-@media(max-width:600px){.keys button{min-height:58px;font-size:22px}.keys{gap:8px}.screen{min-height:170px}}
-@media(prefers-reduced-motion:reduce){.keys button{transition:none}.keys button.flash,.keys .num.flash{animation-duration:.2s}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);font:16px/1.4 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vw,40px);-webkit-tap-highlight-color:transparent}
+.calc{width:100%;max-width:420px;background:linear-gradient(160deg,#34373c,#1f2124 55%,#18191b);border-radius:30px;padding:18px 18px 22px;box-shadow:inset 0 2px 1px rgba(255,255,255,.12),inset 0 -3px 2px rgba(0,0,0,.5),0 2px 0 #0b0b0c,0 30px 50px -20px rgba(0,0,0,.6)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 6px 14px}
+.brand{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif;color:#c9ccd1;letter-spacing:.01em;text-shadow:0 -1px 0 #000}
+.solar{display:flex;gap:2px;padding:3px;background:#0c0c0d;border-radius:4px;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.08)}
+.solar i{width:22px;height:18px;background:linear-gradient(160deg,#4a3a33,#2a1f1b 60%,#3a2c26);border-radius:1px}
+.bezel{background:#111214;border-radius:14px;padding:12px;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.08)}
+.lcd{background:linear-gradient(180deg,#a9b796,#bccaa6 40%,#b2c09d);border-radius:6px;padding:10px 12px 8px;direction:ltr;text-align:right;color:#1c2416;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:inset 0 3px 6px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.25)}
+.expr{font:600 15px/1.3 "Inter Tight",sans-serif;color:#3b4733;word-break:break-all;min-height:20px}
+.out{font:700 italic 44px/1.15 "Seg","Inter Tight",monospace;word-break:break-all;text-shadow:1px 1px 0 rgba(0,0,0,.12)}
+.out.err{font:600 22px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#5a1a0c;direction:rtl;text-align:right}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 12px "IBM Plex Sans Arabic",sans-serif;color:#4a5640;direction:rtl;margin-top:4px}
+.meta button{background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.25);color:#2c3626;border-radius:6px;padding:2px 10px;font:inherit;cursor:pointer;min-height:28px}
+.meta button:focus-visible{outline:2px solid var(--org)}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;margin-top:22px;direction:ltr}
+.keys button{--face:#4b4f55;--side:#2a2c30;--ink:#f2f2f0;min-height:60px;border:0;border-radius:12px 12px 14px 14px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%),var(--face);color:var(--ink);font:700 24px "Inter Tight","IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 0 var(--side),0 7px 8px rgba(0,0,0,.45);transition:transform .05s,box-shadow .05s;position:relative;top:0}
+.keys button:active,.keys button.flash{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--side),0 2px 3px rgba(0,0,0,.4)}
+.keys button:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+.keys .num{--face:#e9e7e1;--side:#a9a59c;--ink:#1d1e20;font-size:28px}
+.keys .fn{--face:#6b7078;--side:#3c3f44;font-size:21px}
+.keys .op{--face:#3a3d42;--side:#1c1d20;font-size:28px}
+.keys .op.on{--face:#55595f;color:#ffb27f}
+.keys .clr,.keys .eq{--face:var(--org);--side:var(--orgd);--ink:#fff}
+.keys .eq{font-size:30px}
+.keys .num.flash{animation:flashNum .3s ease-out}
+.keys button.flash:not(.num){animation:flash .3s ease-out}
+@keyframes flashNum{0%{--face:#ffd08a;box-shadow:0 0 0 3px rgba(240,106,29,.55),0 0 22px 6px rgba(255,170,60,.6)}100%{}}
+@keyframes flash{0%{filter:brightness(1.45)}100%{filter:none}}
+@media(max-width:400px){.calc{padding:14px 12px 18px;border-radius:24px}.keys{gap:12px 9px}.keys button{min-height:56px}.out{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.keys button{transition:none}}
 </style>
 </head>
 <body>
-<main class="band">
-  <h1>الحاسبة</h1>
-  <div class="wrap">
-    <section class="calc" aria-label="الحاسبة">
-      <div class="screen">
-        <div class="expr" id="expr"></div>
-        <div class="out" id="out" aria-live="polite">0</div>
-        <div class="meta"><span id="digits">1 رقم</span><button id="copy" type="button">نسخ</button></div>
-      </div>
-      <div class="keys" id="keys">
-        <button class="fn" data-k="C" aria-label="مسح الكل">C</button>
-        <button class="fn" data-k="B" aria-label="حذف آخر رقم">⌫</button>
-        <button class="fn" data-k="%" aria-label="نسبة مئوية">%</button>
-        <button class="op" data-k="/" aria-label="قسمة">÷</button>
-        <button class="num" data-k="7">7</button><button class="num" data-k="8">8</button><button class="num" data-k="9">9</button>
-        <button class="op" data-k="*" aria-label="ضرب">×</button>
-        <button class="num" data-k="4">4</button><button class="num" data-k="5">5</button><button class="num" data-k="6">6</button>
-        <button class="op" data-k="-" aria-label="طرح">−</button>
-        <button class="num" data-k="1">1</button><button class="num" data-k="2">2</button><button class="num" data-k="3">3</button>
-        <button class="op" data-k="+" aria-label="جمع">+</button>
-        <button class="fn" data-k="N" aria-label="تغيير الإشارة">±</button>
-        <button class="num" data-k="0">0</button>
-        <button class="num" data-k="." aria-label="فاصلة عشرية">.</button>
-        <button class="eq" data-k="=" aria-label="يساوي">=</button>
-      </div>
-    </section>
+<section class="calc" aria-label="الحاسبة">
+  <div class="top"><span class="brand">الحاسبة</span><span class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div class="bezel">
+    <div class="lcd">
+      <div class="expr" id="expr"></div>
+      <div class="out" id="out" aria-live="polite">0</div>
+      <div class="meta"><span id="digits">1 رقم</span><button id="copy" type="button">نسخ</button></div>
+    </div>
   </div>
-</main>
+  <div class="keys" id="keys">
+    <button class="clr" data-k="C" aria-label="مسح الكل">C</button>
+    <button class="fn" data-k="B" aria-label="حذف آخر رقم">⌫</button>
+    <button class="fn" data-k="%" aria-label="نسبة مئوية">%</button>
+    <button class="op" data-k="/" aria-label="قسمة">÷</button>
+    <button class="num" data-k="7">7</button><button class="num" data-k="8">8</button><button class="num" data-k="9">9</button>
+    <button class="op" data-k="*" aria-label="ضرب">×</button>
+    <button class="num" data-k="4">4</button><button class="num" data-k="5">5</button><button class="num" data-k="6">6</button>
+    <button class="op" data-k="-" aria-label="طرح">−</button>
+    <button class="num" data-k="1">1</button><button class="num" data-k="2">2</button><button class="num" data-k="3">3</button>
+    <button class="op" data-k="+" aria-label="جمع">+</button>
+    <button class="fn" data-k="N" aria-label="تغيير الإشارة">±</button>
+    <button class="num" data-k="0">0</button>
+    <button class="num" data-k="." aria-label="فاصلة عشرية">.</button>
+    <button class="eq" data-k="=" aria-label="يساوي">=</button>
+  </div>
+</section>
 <script>
 {
 const P = 50n; // decimal places for division
@@ -120,7 +113,7 @@ function render() {
     out.classList.remove('err');
     const t = fmt(cur); out.textContent = t;
     const n = t.length;
-    out.style.fontSize = n <= 12 ? '' : n <= 18 ? '40px' : n <= 30 ? '30px' : n <= 60 ? '24px' : '19px';
+    out.style.fontSize = n <= 9 ? '' : n <= 12 ? '34px' : n <= 16 ? '26px' : n <= 24 ? '20px' : '16px';
   }
   expr.textContent = acc && op ? fmt(raw(acc)) + ' ' + sym[op] + (fresh ? '' : '') : lastExpr;
   const dg = cur.replace(/[^0-9]/g, '').length;
